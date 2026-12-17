@@ -54,13 +54,21 @@ function track(){
 }
 function play(){
  const [y,title,story,a,b]=at(),n=bits.length
- return sub()+`<div class="layout">${portrait()}<section class="content">${track()}${tag((n?'Сценарий':'Развилка')+' · '+y+' · '+(n+1)+' из 3')}<h2>${title}</h2><p class="copy">${story}</p><div class="space">${[a,b].map((s,k)=>btn('run:'+bits+k,'<b>'+['А','Б'][k]+'</b>'+s,'option')).join('')}</div><div class="row between space">${btn(n?'run:'+bits.slice(0,-1):'bio:'+id,n?'Назад':'Биография','act')}${n?btn('run:',icon('redo')+' Заново','act'):''}</div></section></div>`
+ return sub()+`<div class="layout">${portrait()}<section class="content">${track()}${tag((bits.includes('1')?'Гипотеза':'Развилка')+' · '+y+' · '+(n+1)+' из 3')}<h2>${title}</h2><p class="copy">${story}</p><div class="space">${[a,b].map((s,k)=>btn('run:'+bits+k,'<b>'+['А','Б'][k]+'</b>'+s,'option')).join('')}</div><div class="row between space">${btn(n?'run:'+bits.slice(0,-1):'bio:'+id,n?'Назад':'Биография','act')}${n?btn('run:',icon('redo')+' Заново','act'):''}</div></section></div>`
+}
+function comparison(){
+ const route=bits.replaceAll('0','А').replaceAll('1','Б').split('').join('–')
+ const split=bits.indexOf('1')
+ const step=split<0?'Исторический путь':'Расхождение на шаге '+(split+1)
+ const actual=split<0?'':`<p class="turn">Вместо решения «${at(bits.slice(0,split))[3]}» вы выбрали «${at(bits.slice(0,split))[4]}».</p>`
+ return `<div class="turnLabel">${route} · ${step}</div>${actual}<p>${c().compares[parseInt(bits,2)]}</p>
+ <details><summary>Хронология событий</summary><p>${c().facts}</p></details>`
 }
 function ending(){
  let a=c(),[title,story]=at()
  return sub()+`<section class="ending">${tag((foreign?'Чужой маршрут':'Финал '+(parseInt(bits,2)+1)+' из 8')+' · '+a.name)}<h2>${title}</h2>
  ${track()}<div class="summary">${bits.split('').map((v,n)=>{let o=at(bits.slice(0,n));return o[0]+' — '+o[3+Number(v)]}).join('  ·  ')}</div>
- <div class="grid"><article class="box"><h3>Возможный исход</h3><p class="copy">${story}</p></article><article class="box"><h3>Как было на самом деле</h3><p>${a.facts}</p>${btn('references',icon('book')+' Проверить факты','act space')}</article></div>
+ <div class="grid"><article class="box"><h3>${bits==='000'?'Итог событий':'Возможный исход'}</h3>${story.split('\n\n').map(p=>'<p class="copy">'+p+'</p>').join('')}</article><article class="box"><h3>Как было на самом деле</h3>${comparison()}${btn('references',icon('book')+' Проверить факты','act space')}</article></div>
  <div class="row space">${btn('run:'+bits.slice(0,-1),'Изменить решение','btn primary')}${btn('run:','Начать заново')}${btn('share','Поделиться финалом')}${btn('qr',icon('qr')+' QR-код игры')}</div>
  <div class="wall" style="background-image:url(art/${[5,8,7,6,9][id]}.webp)"></div><p>${artTitles[[5,8,7,6,9][id]]} · Историческая иллюстрация</p></section>`
 }
@@ -76,10 +84,10 @@ function badges(){
 }
 const artTitles=[...campaigns.map(a=>'Портрет · '+a.name),'Пожар Москвы 1812 года','План Санкт-Петербурга 1744 года','Г. Мясоедов. Чтение Положения 19 февраля 1861 года','В. Тимм. Восстание декабристов','И. Репин. Манифестация 17 октября 1905 года'];
 const link=([name,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
-const refs=a=>a.sources.map(link).join('');
-function sources(){return btn('about','О проекте','act')+'<h2>Источники</h2><p>Президентская библиотека имени Б. Н. Ельцина. Для перехода к документам нужен интернет.</p>'+campaigns.map(a=>`<details><summary>${a.name}</summary><p class="space">${a.facts}</p>${refs(a)}</details>`).join('')+'<details><summary>Портреты, живопись и карты</summary>'+artLinks.map((url,i)=>link([artTitles[i],url])).join('')+'</details><p class="space">Шрифт Literata · SIL OFL. QR Code Generator · Kazuhiko Arase, MIT. Музыка синтезируется в браузере.</p>'}
-function about(){return tag('РТУ МИРЭА · ККСО-14-26')+`<h2>Об игре</h2><div class="grid"><div class="box"><h3>Альтернативная история России</h3><p class="copy">Как решение о земле меняет судьбу сельской школы? Что связывает цензуру с развитием науки? Смените одно решение и сравните два маршрута.</p><p class="space">Авторы проекта</p><h3>Любавин Максим<br>Пустовойт Серафим</h3>${btn('sources','Источники и иллюстрации','btn space')}</div>
- <div class="box"><h3>Где начинается гипотеза</h3><p>Биографии и блок «Как было на самом деле» опираются на исторические материалы. Сцены, реплики, даты после развилки и прогнозы — игровая реконструкция. Даже совпадение решений с реальными событиями не доказывает неизбежность исхода.</p><p class="space">Коллекция хранится в браузере. В дереве можно вернуться к посещённым развилкам. Ссылки на чужие финалы не засчитываются в коллекцию.</p></div></div>`}
+const refs=a=>a.sources.map(link).join('')+'<p class="space">Дополнительно для чтения</p><p>'+a.reading+'</p>';
+function sources(){return btn('about','О проекте','act')+'<h2>Источники</h2><p>Материалы Президентской библиотеки, архивов и музеев. Для перехода к документам нужен интернет. Некоторые издания доступны полностью только в читальных залах.</p>'+campaigns.map(a=>`<details><summary>${a.name}</summary><p class="space">${a.facts}</p>${refs(a)}</details>`).join('')+'<details><summary>Портреты, живопись и карты</summary>'+artLinks.map((url,i)=>link([artTitles[i],url])).join('')+'</details><p class="space">Шрифт Literata · SIL OFL. QR Code Generator · Kazuhiko Arase, MIT. Музыка синтезируется в браузере.</p>'}
+function about(){return tag('РТУ МИРЭА · ККСО-14-26')+`<h2>Об игре</h2><div class="grid"><div class="box"><h3>Альтернативная история России</h3><p class="copy">Зачем преследовать Наполеона за пределами России? Что останется от обещания свободы без права на землю? Пройдите одну главу дважды и сравните последствия своих решений.</p><p class="space">Авторы проекта</p><h3>Любавин Максим<br>Пустовойт Серафим</h3>${btn('sources','Источники и иллюстрации','btn space')}</div>
+ <div class="box"><h3>Где начинается гипотеза</h3><p>Ситуации передают смысл исторических решений в упрощённой форме. После первого отклонения от реального пути события, даты и последствия условны. В финале можно увидеть точку расхождения и сверить факты с источниками. Даты в России до 1918 года даны по старому стилю.</p><p class="space">Коллекция хранится в браузере. В новой редакции прежние открытия сохранены по позициям в дереве. В дереве можно вернуться к посещённым развилкам. Ссылки на чужие финалы не засчитываются в коллекцию.</p></div></div>`}
 function render(){
  topbar();
  app.innerHTML=(page==='home'?'<div class="backdrop"></div>':'')+'<div id="view">'+({home,bio,play,end:ending,collection,awards:badges,about,sources})[page]()+'</div>';
@@ -97,7 +105,7 @@ function run(b){
 }
 function popup(t,s){
  modal.innerHTML=`<div class="row between"><h3>${t}</h3>${tool('close','Закрыть','close')}</div>${s}`
- if(!modal.open)modal.showModal()
+ if(!modal.open)modal.showModal();modal.scrollTop=0
 }
 function tree(){
  let lines='',items='';
@@ -115,14 +123,14 @@ function tree(){
 }
 
 function publicURL(){
- if(state.base)return state.base
+ if(state.base && /^https:\/\//.test(state.base) && !/\.(?:chatgpt\.site|oaiusercontent\.com)(?:\/|$)/.test(state.base))return state.base
  if(location.protocol==='https:'&&!location.hostname.endsWith('.chatgpt.site')&&!/localhost|127\.0\.0\.1/.test(location.hostname))return location.href.split(/[?#]/)[0]
- return ''
+ return 'https://historia-project.github.io/history/'
 }
 let shareText=''
 function qr(result=false){
  let u=publicURL(),url=u?u+(result?'#end='+id+bits:''):''
- shareText=result?c().name+' · '+at()[0]+'\n'+at()[1]+(url?'\n'+url:''):url
+ shareText=result?(bits==='000'?'Исторический путь · ':'Игровая гипотеза · ')+c().name+' · '+at()[0]+'\n'+at()[1]+(url?'\n'+url:''):url
  let img=''
  if(url){
  try{const q=qrcode(0,'M');q.addData(url);q.make();img=q.createSvgTag({cellSize:6,margin:24,scalable:true}).replace('<svg ','<svg class="qr" ')}
@@ -168,7 +176,7 @@ document.addEventListener('click',async e=>{
  }
  if(go==='qr'||go==='share')return qr(go==='share')
  if(go==='tree')return tree()
- if(go==='references')return popup('Президентская библиотека','<details open><summary>'+c().name+'</summary>'+refs(c())+'</details>')
+ if(go==='references')return popup('Источники главы','<details open><summary>'+c().name+'</summary>'+refs(c())+'</details>')
  if(location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
  if(go==='run')return run(v)
  if(go==='resume')return run(state.runs[id])
@@ -178,7 +186,7 @@ document.addEventListener('click',async e=>{
 })
 function openShared(){
  let m=location.hash.match(/^#end=([0-4])([01]{3})$/)
- if(m){id=+m[1];bits=m[2];foreign=true;page='end'}
+ if(m){id=+m[1];bits=m[2];foreign=true;page='end'}else{page='home';foreign=false}
  render()
 }
 window.addEventListener('hashchange',openShared)
